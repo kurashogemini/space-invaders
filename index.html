@@ -688,7 +688,7 @@
                     ctx.fillStyle = shieldColor;
                     ctx.font = '12px sans-serif';
                     ctx.fillText('❤️', this.x - 10, this.y + 10);
-                    ctx.fillText('❤️', this.x + this.width + 2, y + 10);
+                    ctx.fillText('❤️', this.x + this.width + 2, this.y + 10);
                     ctx.restore();
                 }
 
@@ -1169,14 +1169,21 @@
 
         function triggerGameOver() {
             gameState = 'GAMEOVER';
+            keys.left = false;
+            keys.right = false;
+            keys.fire = false;
             finalScore.textContent = String(score).padStart(5, '0');
             gameOverOverlay.classList.remove('hidden');
+            draw();
         }
 
         function resetGame() {
             score = 0;
             lives = 3;
             wave = 1;
+            keys.left = false;
+            keys.right = false;
+            keys.fire = false;
             playerBullets = [];
             invaderBullets = [];
             powerups = [];
