@@ -247,10 +247,11 @@
     </div>
 
     <!-- Instructions Legend -->
-    <div class="mt-4 text-xs text-pink-300/80 font-bold tracking-wider text-center space-x-6 flex items-center justify-center">
+    <div class="mt-4 text-xs text-pink-300/80 font-bold tracking-wider text-center space-x-4 flex items-center justify-center flex-wrap gap-y-1">
         <span>⬅️ ➡️ / A,D: いどう</span>
-        <span>スペース: たまを発射 ⭐️</span>
+        <span>スペース: 発射 ⭐️</span>
         <span>P: ポーズ</span>
+        <span>ESC: タイトル画面へ 🏠</span>
     </div>
 
     <script>
@@ -1208,6 +1209,27 @@
             requestAnimationFrame(gameLoop);
         }
 
+        function returnToMainMenu() {
+            gameState = 'START';
+            keys.left = false;
+            keys.right = false;
+            keys.fire = false;
+            playerBullets = [];
+            invaderBullets = [];
+            powerups = [];
+            particles = [];
+            floatingTexts = [];
+            ufo = null;
+
+            startOverlay.classList.remove('hidden');
+            gameOverOverlay.classList.add('hidden');
+            pauseOverlay.classList.add('hidden');
+
+            createInvaderGrid();
+            createBunkers();
+            draw();
+        }
+
         function gameLoop() {
             if (gameState === 'PLAYING') {
                 update();
@@ -1260,6 +1282,10 @@
             }
             if (e.code === 'KeyP') {
                 togglePause();
+            }
+            if (e.code === 'Escape') {
+                e.preventDefault();
+                returnToMainMenu();
             }
         });
 
