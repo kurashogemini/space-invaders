@@ -3,135 +3,259 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>SPACE INVADERS NEO</title>
+    <title>KAWAII ANIMAL INVADERS // かわいい動物インベーダー</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Font: Press Start 2P for retro arcade feel -->
-    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <!-- Google Fonts: M PLUS Rounded 1c & Fredoka -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=M+PLUS+Rounded+1c:wght@400;700;900&display=swap" rel="stylesheet">
     <!-- FontAwesome icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
+        :root {
+            --pastel-pink: #ff94b8;
+            --pastel-cyan: #72c2ff;
+            --pastel-yellow: #ffd452;
+            --pastel-green: #70e4b8;
+            --pastel-purple: #c39efd;
+            --bg-dark: #121024;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: 'Press Start 2P', monospace;
-            background-color: #050510;
+            font-family: 'Fredoka', 'M PLUS Rounded 1c', sans-serif;
+            background-color: var(--bg-dark);
             color: #fff;
             user-select: none;
             -webkit-user-select: none;
             touch-action: manipulation;
             overflow: hidden;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(255, 148, 184, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(114, 194, 255, 0.15) 0%, transparent 50%);
         }
 
-        .arcade-glow {
-            text-shadow: 0 0 10px rgba(0, 255, 204, 0.8), 0 0 20px rgba(0, 255, 204, 0.4);
+        /* Kawaii Pop Card Panel */
+        .kawaii-panel {
+            background: rgba(26, 23, 46, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 3px solid rgba(255, 148, 184, 0.4);
+            box-shadow: 
+                0 10px 30px rgba(255, 148, 184, 0.2),
+                inset 0 0 15px rgba(255, 148, 184, 0.1);
         }
 
-        .arcade-btn {
-            background: linear-gradient(180deg, #1f293d 0%, #111827 100%);
-            border: 2px solid #00ffcc;
-            box-shadow: 0 0 10px rgba(0, 255, 204, 0.4), inset 0 0 5px rgba(0, 255, 204, 0.2);
+        .kawaii-border {
+            position: relative;
+        }
+        
+        .kawaii-border::before {
+            content: '';
+            position: absolute;
+            top: -4px; left: -4px; right: -4px; bottom: -4px;
+            background: linear-gradient(135deg, var(--pastel-pink), var(--pastel-yellow), var(--pastel-cyan));
+            border-radius: 20px;
+            z-index: -1;
+            opacity: 0.85;
+            filter: blur(6px);
+        }
+
+        /* Neon Glow Texts */
+        .glow-pink {
+            text-shadow: 0 0 12px rgba(255, 148, 184, 0.9), 0 0 24px rgba(255, 148, 184, 0.5);
+        }
+
+        .glow-yellow {
+            text-shadow: 0 0 12px rgba(255, 212, 82, 0.9), 0 0 24px rgba(255, 212, 82, 0.5);
+        }
+
+        .glow-cyan {
+            text-shadow: 0 0 12px rgba(114, 194, 255, 0.9), 0 0 24px rgba(114, 194, 255, 0.5);
+        }
+
+        /* Kawaii Pop Button */
+        .kawaii-btn {
+            position: relative;
+            background: linear-gradient(135deg, #ff94b8 0%, #ff6b9d 100%);
+            border: 3px solid #ffffff;
+            color: #fff;
+            font-weight: 700;
+            letter-spacing: 1px;
+            box-shadow: 0 6px 0 #d44374, 0 10px 20px rgba(255, 148, 184, 0.4);
             transition: all 0.15s ease;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
         }
 
-        .arcade-btn:active {
-            transform: scale(0.95);
-            box-shadow: 0 0 5px rgba(0, 255, 204, 0.8);
+        .kawaii-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 #d44374, 0 14px 25px rgba(255, 148, 184, 0.6);
+            background: linear-gradient(135deg, #ffaa85 0%, #ff6b9d 100%);
+        }
+
+        .kawaii-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #d44374, 0 4px 10px rgba(255, 148, 184, 0.3);
         }
 
         canvas {
-            image-rendering: pixelated;
+            image-rendering: auto;
         }
 
-        /* Custom CRT scanline effect */
-        .crt::before {
-            content: " ";
-            display: block;
-            position: absolute;
-            top: 0; left: 0; bottom: 0; right: 0;
-            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
-            background-size: 100% 4px;
-            z-index: 10;
+        /* Soft Floating Stars Animation in Background */
+        .star-pattern {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+            background-size: 30px 30px;
+            z-index: -2;
             pointer-events: none;
-            opacity: 0.6;
         }
     </style>
 </head>
-<body class="flex flex-col items-center justify-center min-h-screen bg-black crt p-2">
+<body class="flex flex-col items-center justify-center min-h-screen bg-slate-950 p-2 sm:p-4">
 
-    <!-- Game Container -->
-    <div class="relative w-full max-w-2xl bg-gray-950 border-4 border-cyan-500 rounded-lg shadow-[0_0_25px_rgba(0,255,204,0.3)] overflow-hidden flex flex-col items-center">
-        
-        <!-- Top Status Bar -->
-        <div class="w-full bg-gray-900 border-b-2 border-cyan-900 p-3 flex justify-between items-center text-xs sm:text-sm text-cyan-400 z-20">
-            <div>SCORE: <span id="scoreDisplay" class="text-yellow-400">00000</span></div>
-            <div>HIGH: <span id="highScoreDisplay" class="text-pink-500">00000</span></div>
-            <div class="flex items-center gap-1">LIVES: <span id="livesDisplay" class="text-red-500">❤️❤️❤️</span></div>
-        </div>
+    <!-- Background Pattern -->
+    <div class="star-pattern"></div>
 
-        <!-- Canvas Frame -->
-        <div class="relative w-full aspect-[4/3] flex items-center justify-center bg-black overflow-hidden">
-            <canvas id="gameCanvas" class="w-full h-full object-contain"></canvas>
-
-            <!-- Overlay Screens -->
-            <!-- Start Screen -->
-            <div id="startOverlay" class="absolute inset-0 bg-black/85 flex flex-col items-center justify-center text-center p-4 z-30">
-                <h1 class="text-2xl sm:text-4xl text-cyan-400 mb-2 arcade-glow animate-pulse">SPACE INVADERS</h1>
-                <p class="text-pink-500 text-xs sm:text-sm mb-6">NEO EDITION</p>
+    <!-- Main Game Frame Outer -->
+    <div class="kawaii-border w-full max-w-3xl rounded-2xl">
+        <div class="relative w-full kawaii-panel rounded-2xl overflow-hidden flex flex-col items-center">
+            
+            <!-- Top Cute Header & HUD -->
+            <div class="w-full bg-slate-900/90 border-b-2 border-pink-400/30 px-4 py-3 flex justify-between items-center z-20">
+                <!-- Score -->
+                <div class="flex flex-col">
+                    <span class="text-[11px] text-pink-300 tracking-wider font-bold">⭐ てんすう (SCORE)</span>
+                    <span id="scoreDisplay" class="text-lg sm:text-2xl font-black text-amber-300 glow-yellow">00000</span>
+                </div>
                 
-                <div class="text-left text-[10px] sm:text-xs text-gray-300 space-y-2 mb-8 max-w-xs">
-                    <p class="text-yellow-400 mb-2 font-bold">SCORE TABLE:</p>
-                    <p>🛸 UFO = ??? PTS (DROP 100%)</p>
-                    <p>👾 SQUID = 30 PTS</p>
-                    <p>👾 CRAB = 20 PTS</p>
-                    <p>👾 OCTOPUS = 10 PTS</p>
-                    <p class="text-cyan-400 mt-2">ITEM DROPS: 3WAY, SHIELD</p>
+                <!-- Wave Indicator -->
+                <div class="flex flex-col items-center">
+                    <span class="text-[10px] text-cyan-300 tracking-wider font-bold">STAGE</span>
+                    <span id="waveDisplay" class="text-sm sm:text-base font-extrabold text-cyan-200 bg-cyan-900/60 px-3 py-0.5 rounded-full border border-cyan-400/40">STAGE 01</span>
                 </div>
 
-                <button id="startBtn" class="arcade-btn text-cyan-300 px-6 py-3 rounded text-xs sm:text-sm cursor-pointer hover:bg-cyan-950">
-                    PRESS START / SPACE
+                <!-- High Score -->
+                <div class="flex flex-col items-center hidden sm:flex">
+                    <span class="text-[11px] text-yellow-300 tracking-wider font-bold">🏆 ハイスコア</span>
+                    <span id="highScoreDisplay" class="text-base sm:text-xl font-bold text-yellow-200 glow-yellow">00000</span>
+                </div>
+
+                <!-- Lives (Cute Hearts / Rabbits) -->
+                <div class="flex flex-col items-end">
+                    <span class="text-[11px] text-pink-300 tracking-wider font-bold">残機 (LIVES)</span>
+                    <div id="livesDisplay" class="flex gap-1 text-pink-400 text-base sm:text-lg glow-pink">
+                        <span>🐰</span>
+                        <span>🐰</span>
+                        <span>🐰</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Canvas Container -->
+            <div class="relative w-full aspect-[4/3] flex items-center justify-center bg-slate-950 overflow-hidden">
+                <canvas id="gameCanvas" class="w-full h-full object-contain"></canvas>
+
+                <!-- Overlay Screens -->
+                
+                <!-- 1. Start Overlay -->
+                <div id="startOverlay" class="absolute inset-0 bg-slate-950/90 backdrop-blur-md flex flex-col items-center justify-center text-center p-6 z-30 transition-opacity duration-300">
+                    <div class="inline-block px-4 py-1 bg-pink-950/70 border-2 border-pink-400/60 rounded-full text-pink-300 text-xs font-bold tracking-wider mb-2 animate-bounce">
+                        ✨ かわいいアニマル大作戦！ ✨
+                    </div>
+                    <h1 class="text-3xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-pink-300 via-amber-200 to-cyan-300 mb-1 tracking-wide glow-pink">
+                        KAWAII ANIMAL
+                    </h1>
+                    <p class="text-cyan-300 text-sm sm:text-base font-bold tracking-widest mb-4 glow-cyan">INVADERS</p>
+                    
+                    <!-- Score Table Card -->
+                    <div class="kawaii-panel p-4 rounded-xl text-left text-xs space-y-2 mb-6 max-w-sm w-full border-2 border-pink-300/40">
+                        <div class="text-amber-300 font-bold border-b border-pink-300/30 pb-1 text-xs tracking-wider flex justify-between">
+                            <span>あにまる仲間たち</span>
+                            <span>ゲットできるスコア</span>
+                        </div>
+                        <div class="flex items-center justify-between text-pink-200">
+                            <span class="flex items-center gap-2 text-sm">🐧 ペンギンさん (UFO)</span>
+                            <span class="font-bold text-amber-300">??? PTS (100% DROP)</span>
+                        </div>
+                        <div class="flex items-center justify-between text-amber-200">
+                            <span class="flex items-center gap-2 text-sm">🐥 ひよこちゃん</span>
+                            <span class="font-bold">30 PTS</span>
+                        </div>
+                        <div class="flex items-center justify-between text-cyan-200">
+                            <span class="flex items-center gap-2 text-sm">🐱 ねこちゃん</span>
+                            <span class="font-bold">20 PTS</span>
+                        </div>
+                        <div class="flex items-center justify-between text-emerald-200">
+                            <span class="flex items-center gap-2 text-sm">🐻 くまちゃん</span>
+                            <span class="font-bold">10 PTS</span>
+                        </div>
+                        <div class="pt-1 text-[11px] text-pink-300 border-t border-pink-300/30 flex justify-between">
+                            <span>ドロップアイテム:</span>
+                            <span class="text-yellow-200 font-bold">🍬 キャンディ 3-WAY &nbsp; 🍓 いちごバリア</span>
+                        </div>
+                    </div>
+
+                    <button id="startBtn" class="kawaii-btn px-8 py-3.5 rounded-full text-base sm:text-lg cursor-pointer">
+                        <i class="fa-solid fa-paw mr-2"></i> ゲームをはじめる (SPACE)
+                    </button>
+                </div>
+
+                <!-- 2. Game Over Overlay -->
+                <div id="gameOverOverlay" class="hidden absolute inset-0 bg-slate-950/95 backdrop-blur-md flex flex-col items-center justify-center text-center p-6 z-30">
+                    <div class="text-pink-300 text-sm font-bold tracking-wider mb-2">またあそんでね！</div>
+                    <h2 class="text-4xl sm:text-6xl font-black text-pink-400 mb-4 tracking-wider glow-pink">GAME OVER</h2>
+                    
+                    <div class="kawaii-panel p-5 rounded-2xl mb-6 max-w-xs w-full text-center">
+                        <span class="text-xs text-pink-300 font-bold block mb-1">今回のスコア</span>
+                        <span id="finalScore" class="text-3xl font-black text-amber-300 glow-yellow">00000</span>
+                    </div>
+
+                    <button id="restartBtn" class="kawaii-btn px-8 py-3.5 rounded-full text-base sm:text-lg cursor-pointer">
+                        <i class="fa-solid fa-rotate-right mr-2"></i> もういちど遊ぶ
+                    </button>
+                </div>
+
+                <!-- 3. Pause Overlay -->
+                <div id="pauseOverlay" class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center z-30">
+                    <h2 class="text-3xl font-black text-amber-300 mb-2 glow-yellow tracking-wider">一時停止中 (PAUSE)</h2>
+                    <p class="text-sm text-cyan-300 font-bold">『P』キーを押すと再開します</p>
+                </div>
+
+            </div>
+
+            <!-- Mobile Touch Controls -->
+            <div class="w-full bg-slate-900/90 border-t-2 border-pink-400/30 p-3 grid grid-cols-3 gap-3 sm:hidden z-20">
+                <button id="btnLeft" class="kawaii-btn py-3 rounded-xl text-2xl flex items-center justify-center">
+                    👈
+                </button>
+                <button id="btnFire" class="kawaii-btn py-3 rounded-xl text-sm flex items-center justify-center font-black tracking-wider bg-pink-500">
+                    ⭐️ たま
+                </button>
+                <button id="btnRight" class="kawaii-btn py-3 rounded-xl text-2xl flex items-center justify-center">
+                    👉
                 </button>
             </div>
 
-            <!-- Game Over Overlay -->
-            <div id="gameOverOverlay" class="hidden absolute inset-0 bg-black/90 flex flex-col items-center justify-center text-center p-4 z-30">
-                <h2 class="text-3xl text-red-500 mb-4 arcade-glow">GAME OVER</h2>
-                <p class="text-xs text-gray-300 mb-2">FINAL SCORE</p>
-                <p id="finalScore" class="text-2xl text-yellow-400 mb-6">00000</p>
-                <button id="restartBtn" class="arcade-btn text-cyan-300 px-6 py-3 rounded text-xs sm:text-sm cursor-pointer">
-                    PLAY AGAIN
-                </button>
-            </div>
-
-            <!-- Pause Overlay -->
-            <div id="pauseOverlay" class="hidden absolute inset-0 bg-black/75 flex flex-col items-center justify-center z-30">
-                <h2 class="text-2xl text-yellow-400 mb-4">PAUSED</h2>
-                <p class="text-xs text-gray-400">PRESS 'P' TO RESUME</p>
-            </div>
-        </div>
-
-        <!-- Touch Controls for Mobile -->
-        <div class="w-full bg-gray-900 border-t-2 border-cyan-900 p-3 grid grid-cols-3 gap-2 sm:hidden z-20">
-            <button id="btnLeft" class="arcade-btn text-cyan-400 py-3 text-lg rounded flex items-center justify-center">
-                <i class="fa-solid fa-arrow-left"></i>
-            </button>
-            <button id="btnFire" class="arcade-btn text-red-400 py-3 text-xs rounded flex items-center justify-center font-bold">
-                FIRE
-            </button>
-            <button id="btnRight" class="arcade-btn text-cyan-400 py-3 text-lg rounded flex items-center justify-center">
-                <i class="fa-solid fa-arrow-right"></i>
-            </button>
         </div>
     </div>
 
-    <!-- Instructions / Keyboard Controls Legend -->
-    <div class="mt-4 text-[10px] sm:text-xs text-gray-400 text-center space-x-4">
-        <span>⬅️ ➡️ / A,D: MOVE</span>
-        <span>SPACE: FIRE</span>
-        <span>P: PAUSE</span>
+    <!-- Instructions Legend -->
+    <div class="mt-4 text-xs text-pink-300/80 font-bold tracking-wider text-center space-x-4 flex items-center justify-center flex-wrap gap-y-1">
+        <span>⬅️ ➡️ / A,D: いどう</span>
+        <span>スペース: 発射 ⭐️</span>
+        <span>P: ポーズ</span>
+        <span>ESC: タイトル画面へ 🏠</span>
     </div>
 
     <script>
-        // Sound FX Generator using Web Audio API (No external audio files required)
+        // Cute Pop Sound FX Generator (Web Audio API)
         class SoundFX {
             constructor() {
                 this.ctx = null;
@@ -146,90 +270,103 @@
                 }
             }
 
+            // Cute Star Shoot Sound (Pop Pew)
             playShoot() {
                 if (!this.ctx) return;
+                const now = this.ctx.currentTime;
                 const osc = this.ctx.createOscillator();
                 const gain = this.ctx.createGain();
-                osc.type = 'square';
-                osc.frequency.setValueAtTime(800, this.ctx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(100, this.ctx.currentTime + 0.1);
-                gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.1);
+                
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600, now);
+                osc.frequency.exponentialRampToValueAtTime(1200, now + 0.08);
+
+                gain.gain.setValueAtTime(0.18, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+
                 osc.connect(gain);
                 gain.connect(this.ctx.destination);
-                osc.start();
-                osc.stop(this.ctx.currentTime + 0.1);
+                osc.start(now);
+                osc.stop(now + 0.08);
             }
 
+            // Pop Explosion Sound
             playExplosion() {
                 if (!this.ctx) return;
-                const bufferSize = this.ctx.sampleRate * 0.2;
-                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-                const data = buffer.getChannelData(0);
-                for (let i = 0; i < bufferSize; i++) {
-                    data[i] = Math.random() * 2 - 1;
-                }
-                const noise = this.ctx.createBufferSource();
-                noise.buffer = buffer;
-
-                const filter = this.ctx.createBiquadFilter();
-                filter.type = 'lowpass';
-                filter.frequency.setValueAtTime(1000, this.ctx.currentTime);
-                filter.frequency.linearRampToValueAtTime(100, this.ctx.currentTime + 0.2);
-
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
                 const gain = this.ctx.createGain();
-                gain.gain.setValueAtTime(0.25, this.ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.2);
+                
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(400, now);
+                osc.frequency.exponentialRampToValueAtTime(80, now + 0.15);
 
-                noise.connect(filter);
-                filter.connect(gain);
+                gain.gain.setValueAtTime(0.25, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+
+                osc.connect(gain);
                 gain.connect(this.ctx.destination);
-                noise.start();
+                osc.start(now);
+                osc.stop(now + 0.15);
             }
 
+            // Animal Rescue / Defeat Sound (Piyo / Meow sound)
             playInvaderKilled() {
                 if (!this.ctx) return;
+                const now = this.ctx.currentTime;
                 const osc = this.ctx.createOscillator();
                 const gain = this.ctx.createGain();
-                osc.type = 'square';
-                osc.frequency.setValueAtTime(180, this.ctx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(40, this.ctx.currentTime + 0.08);
-                gain.gain.setValueAtTime(0.15, this.ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.08);
+                
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, now);
+                osc.frequency.exponentialRampToValueAtTime(440, now + 0.07);
+
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.07);
+
                 osc.connect(gain);
                 gain.connect(this.ctx.destination);
-                osc.start();
-                osc.stop(this.ctx.currentTime + 0.08);
+                osc.start(now);
+                osc.stop(now + 0.07);
             }
 
+            // Penguin Flying Sound
             playUfoSound() {
                 if (!this.ctx) return;
+                const now = this.ctx.currentTime;
                 const osc = this.ctx.createOscillator();
                 const gain = this.ctx.createGain();
-                osc.type = 'sawtooth';
-                osc.frequency.setValueAtTime(400, this.ctx.currentTime);
-                osc.frequency.linearRampToValueAtTime(600, this.ctx.currentTime + 0.1);
-                gain.gain.setValueAtTime(0.05, this.ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.1);
+                
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, now);
+                osc.frequency.linearRampToValueAtTime(659.25, now + 0.1);
+
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+
                 osc.connect(gain);
                 gain.connect(this.ctx.destination);
-                osc.start();
-                osc.stop(this.ctx.currentTime + 0.1);
+                osc.start(now);
+                osc.stop(now + 0.1);
             }
 
+            // Powerup Sparkling Chime
             playPowerupSound() {
                 if (!this.ctx) return;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(300, this.ctx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(1200, this.ctx.currentTime + 0.25);
-                gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.25);
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start();
-                osc.stop(this.ctx.currentTime + 0.25);
+                const now = this.ctx.currentTime;
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // C, E, G, C
+                notes.forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.04);
+                    gain.gain.setValueAtTime(0.15, now + idx * 0.04);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.04 + 0.12);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + idx * 0.04);
+                    osc.stop(now + idx * 0.04 + 0.12);
+                });
             }
         }
 
@@ -238,15 +375,15 @@
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
 
-        // Internal Fixed Game Resolution
         const GAME_WIDTH = 800;
         const GAME_HEIGHT = 600;
         canvas.width = GAME_WIDTH;
         canvas.height = GAME_HEIGHT;
 
-        // UI Elements
+        // UI DOM Elements
         const scoreDisplay = document.getElementById('scoreDisplay');
         const highScoreDisplay = document.getElementById('highScoreDisplay');
+        const waveDisplay = document.getElementById('waveDisplay');
         const livesDisplay = document.getElementById('livesDisplay');
         const startOverlay = document.getElementById('startOverlay');
         const gameOverOverlay = document.getElementById('gameOverOverlay');
@@ -255,76 +392,117 @@
         const startBtn = document.getElementById('startBtn');
         const restartBtn = document.getElementById('restartBtn');
 
-        // Touch buttons
         const btnLeft = document.getElementById('btnLeft');
         const btnRight = document.getElementById('btnRight');
         const btnFire = document.getElementById('btnFire');
 
         // Game State Variables
-        let gameState = 'START'; // START, PLAYING, PAUSED, GAMEOVER
+        let gameState = 'START';
         let score = 0;
         let highScore = parseInt(localStorage.getItem('invaders_high_score') || '0', 10);
         let lives = 3;
         let wave = 1;
 
-        // Input Handling State
-        const keys = {
-            left: false,
-            right: false,
-            fire: false
-        };
+        const keys = { left: false, right: false, fire: false };
 
-        // Starfield Background
-        const stars = Array.from({ length: 60 }, () => ({
+        // Kawaii Background Floating Bubbles & Stars
+        const floatingStars = Array.from({ length: 45 }, () => ({
             x: Math.random() * GAME_WIDTH,
             y: Math.random() * GAME_HEIGHT,
-            size: Math.random() * 2 + 0.5,
-            speed: Math.random() * 0.5 + 0.1
+            size: Math.random() * 4 + 2,
+            speed: Math.random() * 0.6 + 0.2,
+            color: ['#ff94b8', '#72c2ff', '#ffd452', '#70e4b8', '#c39efd'][Math.floor(Math.random() * 5)],
+            alpha: Math.random() * 0.7 + 0.3
         }));
 
-        // Invader Pixel Sprites (8x8 pixel patterns)
-        const SQUID_SPRITE = [
-            "00011000",
-            "00111100",
-            "01111110",
-            "11011011",
-            "11111111",
-            "00100100",
-            "01011010",
-            "10100101"
+        // --- Animal Pixel Sprites (10x10 Grid Models) ---
+        
+        // 🐥 Chick Sprite (30 pts)
+        const CHICK_SPRITE_1 = [
+            "0001111000",
+            "0011111100",
+            "0110110110",
+            "0111111110",
+            "0001111000",
+            "0011111100",
+            "0111111110",
+            "0111111110",
+            "0011111100",
+            "0001001000"
+        ];
+        const CHICK_SPRITE_2 = [
+            "0001111000",
+            "0011111100",
+            "0110110110",
+            "0111111110",
+            "0001111000",
+            "1011111101",
+            "1111111111",
+            "0111111110",
+            "0011111100",
+            "0010000100"
         ];
 
-        const CRAB_SPRITE = [
-            "00100010",
-            "10011001",
-            "10111101",
-            "11111111",
-            "01111110",
-            "00100100",
-            "01000010",
-            "10000001"
+        // 🐱 Cat Sprite (20 pts)
+        const CAT_SPRITE_1 = [
+            "0110000110",
+            "0111001110",
+            "1111111111",
+            "1101111011",
+            "1111111111",
+            "1111001111",
+            "0111111110",
+            "0011111100",
+            "0100000010",
+            "1000000001"
+        ];
+        const CAT_SPRITE_2 = [
+            "0110000110",
+            "0111001110",
+            "1111111111",
+            "1101111011",
+            "1111111111",
+            "1111001111",
+            "0111111110",
+            "0011111100",
+            "0010000100",
+            "0100000010"
         ];
 
-        const OCTOPUS_SPRITE = [
-            "00011000",
-            "01111110",
-            "11111111",
-            "11011011",
-            "11111111",
-            "00111100",
-            "01000010",
-            "00100100"
+        // 🐻 Bear Sprite (10 pts)
+        const BEAR_SPRITE_1 = [
+            "0110000110",
+            "1111001111",
+            "1111111111",
+            "1101111011",
+            "1111111111",
+            "1111001111",
+            "0111111110",
+            "0111111110",
+            "0011111100",
+            "0010000100"
+        ];
+        const BEAR_SPRITE_2 = [
+            "0110000110",
+            "1111001111",
+            "1111111111",
+            "1101111011",
+            "1111111111",
+            "1111001111",
+            "0111111110",
+            "0111111110",
+            "0100000010",
+            "1000000001"
         ];
 
-        const invaderTypes = [
-            { name: 'SQUID', points: 30, color: '#ff007f', sprite: SQUID_SPRITE },
-            { name: 'CRAB', points: 20, color: '#00ffcc', sprite: CRAB_SPRITE },
-            { name: 'CRAB', points: 20, color: '#00ffcc', sprite: CRAB_SPRITE },
-            { name: 'OCTOPUS', points: 10, color: '#ffcc00', sprite: OCTOPUS_SPRITE },
-            { name: 'OCTOPUS', points: 10, color: '#ffcc00', sprite: OCTOPUS_SPRITE }
+        const animalTypes = [
+            { name: 'CHICK', points: 30, color: '#ffd452', emoji: '🐥', sprite1: CHICK_SPRITE_1, sprite2: CHICK_SPRITE_2 },
+            { name: 'CAT', points: 20, color: '#72c2ff', emoji: '🐱', sprite1: CAT_SPRITE_1, sprite2: CAT_SPRITE_2 },
+            { name: 'CAT', points: 20, color: '#72c2ff', emoji: '🐱', sprite1: CAT_SPRITE_1, sprite2: CAT_SPRITE_2 },
+            { name: 'BEAR', points: 10, color: '#ff94b8', emoji: '🐻', sprite1: BEAR_SPRITE_1, sprite2: BEAR_SPRITE_2 },
+            { name: 'BEAR', points: 10, color: '#ff94b8', emoji: '🐻', sprite1: BEAR_SPRITE_1, sprite2: BEAR_SPRITE_2 }
         ];
 
-        // Invaders, Bunkers, UFO, Powerups, Bullets, Particles
         let invaders = [];
         let invaderDirection = 1;
         let invaderMoveTimer = 0;
@@ -334,34 +512,48 @@
         let invaderBullets = [];
         let powerups = [];
         let particles = [];
+        let floatingTexts = [];
 
-        // Screen Shake Effect
+        // Screen Shake
         let shakeTime = 0;
         let shakeIntensity = 0;
 
-        function triggerScreenShake(intensity = 8, duration = 12) {
+        function triggerScreenShake(intensity = 6, duration = 10) {
             shakeIntensity = intensity;
             shakeTime = duration;
         }
 
-        // Generate the 5x11 Invader Grid
+        // Add Floating Popup Text
+        function addFloatingText(text, x, y, color = '#ffd452') {
+            floatingTexts.push({
+                text: text,
+                x: x,
+                y: y,
+                color: color,
+                alpha: 1.0,
+                vy: -1.4,
+                life: 40
+            });
+        }
+
+        // Create Grid of Animal Invaders
         function createInvaderGrid() {
             invaders = [];
             invaderDirection = 1;
             invaderMoveTimer = 0;
-            const startX = 80;
-            const startY = 80;
-            const paddingX = 42;
-            const paddingY = 32;
+            const startX = 75;
+            const startY = 75;
+            const paddingX = 45;
+            const paddingY = 34;
 
             for (let row = 0; row < 5; row++) {
-                const type = invaderTypes[row];
+                const type = animalTypes[row];
                 for (let col = 0; col < 11; col++) {
                     invaders.push({
                         x: startX + col * paddingX,
                         y: startY + row * paddingY,
-                        width: 24,
-                        height: 24,
+                        width: 28,
+                        height: 28,
                         type: type,
                         alive: true,
                         animFrame: 0
@@ -370,28 +562,26 @@
             }
         }
 
-        // Generate Pixelated Defense Bunkers
+        // Create Cute Flower Bunkers
         function createBunkers() {
             bunkers = [];
             const bunkerCount = 4;
-            const bunkerWidth = 60;
+            const bunkerWidth = 64;
             const spacing = (GAME_WIDTH - (bunkerCount * bunkerWidth)) / (bunkerCount + 1);
 
             for (let i = 0; i < bunkerCount; i++) {
                 const startX = spacing + i * (bunkerWidth + spacing);
-                const startY = GAME_HEIGHT - 130;
+                const startY = GAME_HEIGHT - 135;
                 const pixels = [];
 
                 const rows = 10;
-                const cols = 15;
+                const cols = 16;
                 const pSize = 4;
 
                 for (let r = 0; r < rows; r++) {
                     for (let c = 0; c < cols; c++) {
-                        // Center arch cutout
-                        if (r >= 6 && c >= 4 && c <= 10) continue;
-                        // Top slanted corners
-                        if (r < 2 && (c < 2 - r || c >= cols - 2 + r)) continue;
+                        if (r >= 6 && c >= 5 && c <= 10) continue;
+                        if (r < 2 && (c < 3 - r || c >= cols - 3 + r)) continue;
 
                         pixels.push({
                             x: startX + c * pSize,
@@ -406,64 +596,104 @@
             }
         }
 
-        // Randomly spawn UFO
+        // Spawn Flying Penguin UFO 🐧
         function spawnUfo() {
-            if (!ufo && Math.random() < 0.001) {
+            if (!ufo && Math.random() < 0.0015) {
                 ufo = {
-                    x: -50,
-                    y: 40,
-                    width: 48,
-                    height: 20,
-                    speed: 2.5,
+                    x: -60,
+                    y: 36,
+                    width: 56,
+                    height: 26,
+                    speed: 2.6,
                     points: Math.floor(Math.random() * 3 + 1) * 50
                 };
             }
         }
 
-        // Player Object
+        // 🐰 Rabbit Rocket Player Ship
         const player = {
-            width: 44,
-            height: 24,
-            x: GAME_WIDTH / 2 - 22,
+            width: 48,
+            height: 30,
+            x: GAME_WIDTH / 2 - 24,
             y: GAME_HEIGHT - 50,
-            speed: 6,
-            color: '#00ffcc',
+            speed: 6.8,
             cooldown: 0,
             shield: 0,
             tripleShotTimer: 0,
 
             draw() {
-                ctx.fillStyle = this.color;
-                // Main Cannon Base
-                ctx.fillRect(this.x, this.y + 10, this.width, this.height - 10);
-                // Turret
-                ctx.fillRect(this.x + 16, this.y + 2, 12, 8);
-                // Tip
-                ctx.fillRect(this.x + 20, this.y - 4, 4, 6);
+                ctx.save();
+                
+                // Cute Rocket Engine Star Flare
+                if (gameState === 'PLAYING') {
+                    ctx.fillStyle = '#ffd452';
+                    ctx.beginPath();
+                    ctx.arc(this.x + this.width / 2, this.y + this.height + 6, Math.random() * 4 + 4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
 
-                // Neon Glow Effect
-                ctx.shadowColor = '#00ffcc';
-                ctx.shadowBlur = 8;
-                ctx.fillRect(this.x + 20, this.y - 4, 4, 6);
-                ctx.shadowBlur = 0;
+                // Rocket Base (Pink & White)
+                ctx.fillStyle = '#ff94b8';
+                ctx.beginPath();
+                ctx.roundRect(this.x, this.y + 12, this.width, 18, 8);
+                ctx.fill();
 
-                // Shield Visual Aura
+                // Rocket Nose Cone
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.moveTo(this.x + 12, this.y + 12);
+                ctx.lineTo(this.x + this.width / 2, this.y - 4);
+                ctx.lineTo(this.x + this.width - 12, this.y + 12);
+                ctx.closePath();
+                ctx.fill();
+
+                // Rabbit Ears 🐰
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.ellipse(this.x + 16, this.y + 2, 4, 10, -0.2, 0, Math.PI * 2);
+                ctx.ellipse(this.x + this.width - 16, this.y + 2, 4, 10, 0.2, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Ear Inner Pink
+                ctx.fillStyle = '#ff94b8';
+                ctx.beginPath();
+                ctx.ellipse(this.x + 16, this.y + 2, 2, 6, -0.2, 0, Math.PI * 2);
+                ctx.ellipse(this.x + this.width - 16, this.y + 2, 2, 6, 0.2, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Rabbit Eyes & Nose
+                ctx.fillStyle = '#121024';
+                ctx.beginPath();
+                ctx.arc(this.x + 20, this.y + 18, 2, 0, Math.PI * 2);
+                ctx.arc(this.x + this.width - 20, this.y + 18, 2, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#ff6b9d';
+                ctx.beginPath();
+                ctx.arc(this.x + this.width / 2, this.y + 21, 2, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Strawberry Shield Aura 🍓
                 if (this.shield > 0) {
                     ctx.save();
-                    ctx.strokeStyle = '#00ffff';
+                    const shieldColor = this.shield === 2 ? '#ff6b9d' : '#72c2ff';
+                    ctx.strokeStyle = shieldColor;
                     ctx.lineWidth = 3;
-                    ctx.shadowColor = '#00ffff';
+                    ctx.shadowColor = shieldColor;
                     ctx.shadowBlur = 12;
                     ctx.beginPath();
-                    ctx.arc(this.x + this.width / 2, this.y + this.height / 2, 28, 0, Math.PI * 2);
+                    ctx.arc(this.x + this.width / 2, this.y + this.height / 2 - 2, 34, 0, Math.PI * 2);
                     ctx.stroke();
-                    if (this.shield > 1) {
-                        ctx.beginPath();
-                        ctx.arc(this.x + this.width / 2, this.y + this.height / 2, 32, 0, Math.PI * 2);
-                        ctx.stroke();
-                    }
+
+                    // Floating Hearts around Shield
+                    ctx.fillStyle = shieldColor;
+                    ctx.font = '12px sans-serif';
+                    ctx.fillText('❤️', this.x - 10, this.y + 10);
+                    ctx.fillText('❤️', this.x + this.width + 2, this.y + 10);
                     ctx.restore();
                 }
+
+                ctx.restore();
             },
 
             update() {
@@ -475,55 +705,60 @@
             }
         };
 
-        // Create Particle Explosion
-        function createExplosion(x, y, color, count = 12) {
+        // Pop Particles (Stars & Hearts)
+        function createExplosion(x, y, color, count = 16) {
+            const symbols = ['⭐', '✨', '💖', '🌸'];
             for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 5 + 1.5;
                 particles.push({
                     x: x,
                     y: y,
-                    vx: (Math.random() - 0.5) * 6,
-                    vy: (Math.random() - 0.5) * 6,
-                    size: Math.random() * 3 + 1,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    size: Math.random() * 4 + 2,
                     color: color,
-                    life: 20
+                    symbol: symbols[Math.floor(Math.random() * symbols.length)],
+                    life: 25,
+                    maxLife: 25
                 });
             }
         }
 
-        // Spawn Power-up Item
+        // Spawn Candy or Strawberry Powerup
         function spawnPowerup(x, y) {
-            const types = ['3WAY', 'SHIELD'];
+            const types = ['CANDY', 'STRAWBERRY'];
             const type = types[Math.floor(Math.random() * types.length)];
             powerups.push({
-                x: x - 11,
-                y: y - 11,
-                width: 22,
-                height: 22,
+                x: x - 13,
+                y: y - 13,
+                width: 26,
+                height: 26,
                 type: type,
-                speed: 2
+                speed: 2.0
             });
         }
 
-        // Fire Bullet Logic
+        // Player Fire Star Ammo ⭐️
         function fireBullet() {
             if (gameState !== 'PLAYING') return;
             if (player.cooldown === 0) {
                 if (player.tripleShotTimer > 0) {
-                    // Spread 3 bullets
-                    playerBullets.push({ x: player.x + player.width / 2 - 2, y: player.y - 6, width: 4, height: 12, speed: 9, vx: 0 });
-                    playerBullets.push({ x: player.x + 4, y: player.y, width: 4, height: 12, speed: 8, vx: -2.5 });
-                    playerBullets.push({ x: player.x + player.width - 8, y: player.y, width: 4, height: 12, speed: 8, vx: 2.5 });
+                    playerBullets.push({ x: player.x + player.width / 2 - 4, y: player.y - 8, width: 8, height: 16, speed: 9.5, vx: 0, symbol: '⭐️' });
+                    playerBullets.push({ x: player.x + 4, y: player.y - 2, width: 8, height: 16, speed: 9.0, vx: -2.5, symbol: '⭐️' });
+                    playerBullets.push({ x: player.x + player.width - 12, y: player.y - 2, width: 8, height: 16, speed: 9.0, vx: 2.5, symbol: '⭐️' });
                 } else {
                     playerBullets.push({
-                        x: player.x + player.width / 2 - 2,
-                        y: player.y - 6,
-                        width: 4,
-                        height: 12,
-                        speed: 9,
-                        vx: 0
+                        x: player.x + player.width / 2 - 4,
+                        y: player.y - 8,
+                        width: 8,
+                        height: 16,
+                        speed: 9.5,
+                        vx: 0,
+                        symbol: '⭐️'
                     });
                 }
-                player.cooldown = 16; // Cooldown delay
+                player.cooldown = 14;
                 sound.playShoot();
             }
         }
@@ -539,7 +774,6 @@
             }
         }
 
-        // AABB Collision Detection Test
         function checkCollision(rect1, rect2) {
             return rect1.x < rect2.x + rect2.width &&
                    rect1.x + rect1.width > rect2.x &&
@@ -550,45 +784,49 @@
         function update() {
             if (gameState !== 'PLAYING') return;
 
-            // 1. Update Player
             player.update();
 
-            // 2. Update Starfield
-            stars.forEach(star => {
+            // Background Stars
+            floatingStars.forEach(star => {
                 star.y += star.speed;
-                if (star.y > GAME_HEIGHT) star.y = 0;
+                if (star.y > GAME_HEIGHT) {
+                    star.y = 0;
+                    star.x = Math.random() * GAME_WIDTH;
+                }
             });
 
-            // 3. Update Player Bullets
+            // Player Bullets
             playerBullets.forEach(bullet => {
                 bullet.y -= bullet.speed;
                 if (bullet.vx) bullet.x += bullet.vx;
-                if (bullet.y < -10 || bullet.x < -10 || bullet.x > GAME_WIDTH + 10) {
+                if (bullet.y < -20 || bullet.x < -20 || bullet.x > GAME_WIDTH + 20) {
                     bullet.dead = true;
                 }
             });
 
-            // 4. Update Invader Bullets
+            // Enemy Bullets
             invaderBullets.forEach(bullet => {
                 bullet.y += bullet.speed;
-                if (bullet.y > GAME_HEIGHT + 10) {
+                if (bullet.y > GAME_HEIGHT + 20) {
                     bullet.dead = true;
                 }
             });
 
-            // 5. Update Power-ups
+            // Power-ups
             for (let i = powerups.length - 1; i >= 0; i--) {
                 const p = powerups[i];
                 p.y += p.speed;
 
                 if (checkCollision(p, player)) {
-                    if (p.type === '3WAY') {
-                        player.tripleShotTimer = 450; // ~7.5 seconds
-                    } else if (p.type === 'SHIELD') {
-                        player.shield = Math.min(player.shield + 1, 2); // Max 2
+                    if (p.type === 'CANDY') {
+                        player.tripleShotTimer = 480;
+                        addFloatingText('キャンディ 3-WAY! 🍬', player.x, player.y - 10, '#ff94b8');
+                    } else if (p.type === 'STRAWBERRY') {
+                        player.shield = Math.min(player.shield + 1, 2);
+                        addFloatingText('いちごバリア! 🍓', player.x, player.y - 10, '#72c2ff');
                     }
                     sound.playPowerupSound();
-                    createExplosion(p.x + p.width / 2, p.y + p.height / 2, p.type === '3WAY' ? '#00ffff' : '#ff00ff', 15);
+                    createExplosion(p.x + p.width / 2, p.y + p.height / 2, p.type === 'CANDY' ? '#ff94b8' : '#72c2ff', 16);
                     triggerScreenShake(4, 8);
                     powerups.splice(i, 1);
                     continue;
@@ -599,26 +837,26 @@
                 }
             }
 
-            // 6. Move Invaders Logic
+            // Invader Movement
             invaderMoveTimer++;
             const aliveInvaders = invaders.filter(i => i.alive);
 
             if (aliveInvaders.length === 0) {
-                // Wave Cleared!
                 wave++;
+                waveDisplay.textContent = `STAGE ${String(wave).padStart(2, '0')}`;
+                addFloatingText(`STAGE ${wave} スタート! ✨`, GAME_WIDTH / 2 - 60, GAME_HEIGHT / 2, '#70e4b8');
                 createInvaderGrid();
                 createBunkers();
                 return;
             }
 
-            // Adjust speed dynamically based on remaining count
-            const speedFactor = Math.max(3, Math.floor(aliveInvaders.length / 3));
+            const speedFactor = Math.max(2, Math.floor(aliveInvaders.length / 3.5));
             if (invaderMoveTimer >= speedFactor) {
                 invaderMoveTimer = 0;
 
                 let edgeReached = false;
                 aliveInvaders.forEach(invader => {
-                    invader.x += invaderDirection * 12;
+                    invader.x += invaderDirection * 10;
                     invader.animFrame = invader.animFrame === 0 ? 1 : 0;
 
                     if ((invaderDirection === 1 && invader.x + invader.width > GAME_WIDTH - 20) ||
@@ -638,8 +876,8 @@
                 }
             }
 
-            // 7. Invader Random Firing
-            if (Math.random() < 0.02 + (wave * 0.005)) {
+            // Enemy Firing
+            if (Math.random() < 0.02 + (wave * 0.004)) {
                 const bottomInvaders = [];
                 const colsMap = {};
                 aliveInvaders.forEach(invader => {
@@ -655,37 +893,45 @@
                     invaderBullets.push({
                         x: shooter.x + shooter.width / 2 - 2,
                         y: shooter.y + shooter.height,
-                        width: 4,
-                        height: 10,
-                        speed: 4 + wave * 0.5
+                        width: 6,
+                        height: 12,
+                        speed: 4.2 + wave * 0.4,
+                        symbol: '🌰'
                     });
                 }
             }
 
-            // 8. Update UFO
+            // UFO (Penguin)
             spawnUfo();
             if (ufo) {
                 ufo.x += ufo.speed;
-                if (Math.random() < 0.1) sound.playUfoSound();
-                if (ufo.x > GAME_WIDTH) ufo = null;
+                if (Math.random() < 0.08) sound.playUfoSound();
+                if (ufo.x > GAME_WIDTH + 60) ufo = null;
             }
 
-            // 9. Update Particles
-            particles.forEach((p, index) => {
+            // Particles & Floating Text
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
                 p.x += p.vx;
                 p.y += p.vy;
                 p.life--;
-                if (p.life <= 0) particles.splice(index, 1);
-            });
+                if (p.life <= 0) particles.splice(i, 1);
+            }
 
-            // --- Safe Collision Checks ---
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                const ft = floatingTexts[i];
+                ft.y += ft.vy;
+                ft.life--;
+                ft.alpha = ft.life / 40;
+                if (ft.life <= 0) floatingTexts.splice(i, 1);
+            }
 
-            // Player Bullets Collisions
+            // --- Collisions ---
+
             for (let b = 0; b < playerBullets.length; b++) {
                 const bullet = playerBullets[b];
                 if (bullet.dead) continue;
 
-                // Player Bullets vs Invaders
                 for (let i = 0; i < aliveInvaders.length; i++) {
                     const invader = aliveInvaders[i];
                     if (invader.alive && checkCollision(bullet, invader)) {
@@ -693,10 +939,12 @@
                         bullet.dead = true;
                         score += invader.type.points;
                         updateScore();
+
+                        addFloatingText(`+${invader.type.points} ${invader.type.emoji}`, invader.x, invader.y, invader.type.color);
                         createExplosion(invader.x + invader.width / 2, invader.y + invader.height / 2, invader.type.color);
                         sound.playInvaderKilled();
 
-                        if (Math.random() < 0.15) {
+                        if (Math.random() < 0.18) {
                             spawnPowerup(invader.x + invader.width / 2, invader.y + invader.height / 2);
                         }
                         break;
@@ -705,13 +953,13 @@
 
                 if (bullet.dead) continue;
 
-                // Player Bullets vs UFO
                 if (ufo && checkCollision(bullet, ufo)) {
                     score += ufo.points;
                     updateScore();
-                    createExplosion(ufo.x + ufo.width / 2, ufo.y + ufo.height / 2, '#ff00ff', 20);
+                    addFloatingText(`+${ufo.points} 🐧GET!`, ufo.x, ufo.y, '#ffd452');
+                    createExplosion(ufo.x + ufo.width / 2, ufo.y + ufo.height / 2, '#72c2ff', 24);
                     sound.playExplosion();
-                    triggerScreenShake(12, 18);
+                    triggerScreenShake(8, 14);
                     spawnPowerup(ufo.x + ufo.width / 2, ufo.y + ufo.height / 2);
                     ufo = null;
                     bullet.dead = true;
@@ -720,13 +968,13 @@
 
                 if (bullet.dead) continue;
 
-                // Player Bullets vs Bunkers
                 for (let bk = 0; bk < bunkers.length; bk++) {
                     let hit = false;
                     for (let p of bunkers[bk].pixels) {
                         if (p.alive && checkCollision(bullet, { x: p.x, y: p.y, width: p.w, height: p.h })) {
                             p.alive = false;
                             bullet.dead = true;
+                            createExplosion(p.x, p.y, '#70e4b8', 4);
                             hit = true;
                             break;
                         }
@@ -735,24 +983,23 @@
                 }
             }
 
-            // Invader Bullets Collisions
             for (let b = 0; b < invaderBullets.length; b++) {
                 const bullet = invaderBullets[b];
                 if (bullet.dead) continue;
 
-                // Invader Bullets vs Player
                 if (checkCollision(bullet, player)) {
                     bullet.dead = true;
                     if (player.shield > 0) {
                         player.shield--;
-                        triggerScreenShake(6, 10);
-                        createExplosion(player.x + player.width / 2, player.y + player.height / 2, '#00ffff', 15);
+                        addFloatingText('ガード! 🛡️', player.x, player.y - 10, '#72c2ff');
+                        triggerScreenShake(4, 8);
+                        createExplosion(player.x + player.width / 2, player.y + player.height / 2, '#72c2ff', 12);
                         sound.playInvaderKilled();
                     } else {
                         lives--;
                         updateLives();
-                        triggerScreenShake(14, 20);
-                        createExplosion(player.x + player.width / 2, player.y + player.height / 2, '#00ffcc', 25);
+                        triggerScreenShake(12, 16);
+                        createExplosion(player.x + player.width / 2, player.y + player.height / 2, '#ff94b8', 24);
                         sound.playExplosion();
 
                         if (lives <= 0) {
@@ -764,13 +1011,13 @@
 
                 if (bullet.dead) continue;
 
-                // Invader Bullets vs Bunkers
                 for (let bk = 0; bk < bunkers.length; bk++) {
                     let hit = false;
                     for (let p of bunkers[bk].pixels) {
                         if (p.alive && checkCollision(bullet, { x: p.x, y: p.y, width: p.w, height: p.h })) {
                             p.alive = false;
                             bullet.dead = true;
+                            createExplosion(p.x, p.y, '#70e4b8', 4);
                             hit = true;
                             break;
                         }
@@ -779,15 +1026,14 @@
                 }
             }
 
-            // Filter out dead bullets
             playerBullets = playerBullets.filter(b => !b.dead);
             invaderBullets = invaderBullets.filter(b => !b.dead);
         }
 
-        function drawPixelSprite(sprite, x, y, color, pixelSize = 3) {
+        // Draw Pixel Animal Model
+        function drawPixelSprite(sprite, x, y, color, pixelSize = 2.8) {
+            ctx.save();
             ctx.fillStyle = color;
-            ctx.shadowColor = color;
-            ctx.shadowBlur = 4;
             for (let r = 0; r < sprite.length; r++) {
                 for (let c = 0; c < sprite[r].length; c++) {
                     if (sprite[r][c] === '1') {
@@ -795,13 +1041,13 @@
                     }
                 }
             }
-            ctx.shadowBlur = 0;
+            ctx.restore();
         }
 
+        // Render Frame
         function draw() {
             ctx.save();
 
-            // Screen Shake Translation
             if (shakeTime > 0) {
                 const offsetX = (Math.random() - 0.5) * shakeIntensity;
                 const offsetY = (Math.random() - 0.5) * shakeIntensity;
@@ -809,55 +1055,55 @@
                 shakeTime--;
             }
 
-            // Clear Screen
-            ctx.fillStyle = '#050510';
+            // Dark Lavender Background
+            const bgGrad = ctx.createLinearGradient(0, 0, 0, GAME_HEIGHT);
+            bgGrad.addColorStop(0, '#16142e');
+            bgGrad.addColorStop(1, '#201b3d');
+            ctx.fillStyle = bgGrad;
             ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
 
-            // Draw Stars
-            ctx.fillStyle = '#ffffff';
-            stars.forEach(star => {
-                ctx.fillRect(star.x, star.y, star.size, star.size);
+            // Floating Stars
+            floatingStars.forEach(star => {
+                ctx.fillStyle = star.color;
+                ctx.globalAlpha = star.alpha;
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.size / 2, 0, Math.PI * 2);
+                ctx.fill();
             });
+            ctx.globalAlpha = 1.0;
 
-            // Draw Player
+            // Player
             if (lives > 0) player.draw();
 
-            // Draw Power-ups
+            // Power-ups
             powerups.forEach(p => {
                 ctx.save();
-                ctx.fillStyle = p.type === '3WAY' ? '#00ffff' : '#ff00ff';
-                ctx.shadowColor = ctx.fillStyle;
-                ctx.shadowBlur = 8;
-                ctx.fillRect(p.x, p.y, p.width, p.height);
-
-                ctx.fillStyle = '#000000';
-                ctx.font = '10px "Press Start 2P"';
+                ctx.font = '20px sans-serif';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
-                ctx.fillText(p.type === '3WAY' ? '3W' : 'SH', p.x + p.width / 2, p.y + p.height / 2 + 1);
+                ctx.fillText(p.type === 'CANDY' ? '🍬' : '🍓', p.x + p.width / 2, p.y + p.height / 2);
                 ctx.restore();
             });
 
-            // Draw Invaders
+            // Invaders
             invaders.forEach(invader => {
                 if (invader.alive) {
-                    drawPixelSprite(invader.type.sprite, invader.x, invader.y, invader.type.color, 3);
+                    const sprite = invader.animFrame === 0 ? invader.type.sprite1 : invader.type.sprite2;
+                    drawPixelSprite(sprite, invader.x, invader.y, invader.type.color, 2.8);
                 }
             });
 
-            // Draw UFO
+            // UFO (Penguin 🐧)
             if (ufo) {
-                ctx.fillStyle = '#ff00ff';
-                ctx.shadowColor = '#ff00ff';
-                ctx.shadowBlur = 10;
-                ctx.fillRect(ufo.x + 12, ufo.y, 24, 6);
-                ctx.fillRect(ufo.x + 4, ufo.y + 6, 40, 8);
-                ctx.fillRect(ufo.x + 16, ufo.y + 14, 16, 4);
-                ctx.shadowBlur = 0;
+                ctx.save();
+                ctx.font = '26px sans-serif';
+                ctx.fillText('🍓🐧', ufo.x, ufo.y + 20);
+                ctx.restore();
             }
 
-            // Draw Bunkers
-            ctx.fillStyle = '#22cc55';
+            // Flower Bunkers
+            ctx.save();
+            ctx.fillStyle = '#70e4b8';
             bunkers.forEach(bunker => {
                 bunker.pixels.forEach(p => {
                     if (p.alive) {
@@ -865,27 +1111,41 @@
                     }
                 });
             });
+            ctx.restore();
 
-            // Draw Player Bullets
-            ctx.fillStyle = '#00ffff';
-            ctx.shadowColor = '#00ffff';
-            ctx.shadowBlur = 6;
+            // Player Star Ammo ⭐️
             playerBullets.forEach(b => {
-                ctx.fillRect(b.x, b.y, b.width, b.height);
+                ctx.save();
+                ctx.font = '14px sans-serif';
+                ctx.fillText(b.symbol || '⭐️', b.x, b.y + 12);
+                ctx.restore();
             });
 
-            // Draw Invader Bullets
-            ctx.fillStyle = '#ff3333';
-            ctx.shadowColor = '#ff3333';
+            // Invader Acorns 🌰
             invaderBullets.forEach(b => {
-                ctx.fillRect(b.x, b.y, b.width, b.height);
+                ctx.save();
+                ctx.font = '12px sans-serif';
+                ctx.fillText(b.symbol || '🌰', b.x, b.y + 10);
+                ctx.restore();
             });
-            ctx.shadowBlur = 0;
 
-            // Draw Particles
+            // Particles (Stars & Hearts)
             particles.forEach(p => {
-                ctx.fillStyle = p.color;
-                ctx.fillRect(p.x, p.y, p.size, p.size);
+                ctx.save();
+                ctx.globalAlpha = p.life / p.maxLife;
+                ctx.font = '14px sans-serif';
+                ctx.fillText(p.symbol || '✨', p.x, p.y);
+                ctx.restore();
+            });
+
+            // Floating Text
+            floatingTexts.forEach(ft => {
+                ctx.save();
+                ctx.font = 'bold 14px "Fredoka", "M PLUS Rounded 1c"';
+                ctx.fillStyle = ft.color;
+                ctx.globalAlpha = Math.max(0, ft.alpha);
+                ctx.fillText(ft.text, ft.x, ft.y);
+                ctx.restore();
             });
 
             ctx.restore();
@@ -901,28 +1161,41 @@
         }
 
         function updateLives() {
-            livesDisplay.textContent = '❤️'.repeat(Math.max(0, lives));
+            let icons = '';
+            for (let i = 0; i < Math.max(0, lives); i++) {
+                icons += '<span>🐰</span> ';
+            }
+            livesDisplay.innerHTML = icons || '<span class="text-xs text-red-400 font-bold">なし</span>';
         }
 
         function triggerGameOver() {
             gameState = 'GAMEOVER';
+            keys.left = false;
+            keys.right = false;
+            keys.fire = false;
             finalScore.textContent = String(score).padStart(5, '0');
             gameOverOverlay.classList.remove('hidden');
+            draw();
         }
 
         function resetGame() {
             score = 0;
             lives = 3;
             wave = 1;
+            keys.left = false;
+            keys.right = false;
+            keys.fire = false;
             playerBullets = [];
             invaderBullets = [];
             powerups = [];
             particles = [];
+            floatingTexts = [];
             ufo = null;
-            player.x = GAME_WIDTH / 2 - 22;
+            player.x = GAME_WIDTH / 2 - 24;
             player.shield = 0;
             player.tripleShotTimer = 0;
 
+            waveDisplay.textContent = 'STAGE 01';
             updateScore();
             updateLives();
             createInvaderGrid();
@@ -936,7 +1209,27 @@
             requestAnimationFrame(gameLoop);
         }
 
-        // Main Loop
+        function returnToMainMenu() {
+            gameState = 'START';
+            keys.left = false;
+            keys.right = false;
+            keys.fire = false;
+            playerBullets = [];
+            invaderBullets = [];
+            powerups = [];
+            particles = [];
+            floatingTexts = [];
+            ufo = null;
+
+            startOverlay.classList.remove('hidden');
+            gameOverOverlay.classList.add('hidden');
+            pauseOverlay.classList.add('hidden');
+
+            createInvaderGrid();
+            createBunkers();
+            draw();
+        }
+
         function gameLoop() {
             if (gameState === 'PLAYING') {
                 update();
@@ -945,7 +1238,6 @@
             }
         }
 
-        // Event Listeners for Overlay Buttons
         startBtn.addEventListener('click', () => {
             sound.init();
             resetGame();
@@ -956,7 +1248,6 @@
             resetGame();
         });
 
-        // Touch Control Setup for Mobile Buttons
         function setupTouchButton(btn, keyProp) {
             btn.addEventListener('touchstart', (e) => {
                 e.preventDefault();
@@ -973,7 +1264,6 @@
         setupTouchButton(btnRight, 'right');
         setupTouchButton(btnFire, 'fire');
 
-        // Keyboard Event Listeners for PC
         window.addEventListener('keydown', (e) => {
             sound.init();
             if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
@@ -993,6 +1283,10 @@
             if (e.code === 'KeyP') {
                 togglePause();
             }
+            if (e.code === 'Escape') {
+                e.preventDefault();
+                returnToMainMenu();
+            }
         });
 
         window.addEventListener('keyup', (e) => {
@@ -1007,12 +1301,10 @@
             }
         });
 
-        // Initialize High Score Display and initial game view
         highScoreDisplay.textContent = String(highScore).padStart(5, '0');
         createInvaderGrid();
         createBunkers();
 
-        // Initial Render
         draw();
     </script>
 </body>
